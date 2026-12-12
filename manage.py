@@ -1,7 +1,7 @@
 """Dynamic criteria and alternatives: session state, validation and editing controls.
 
 st.session_state holds the single source of truth:
-    crit      [{id, name, source, type, limits}]
+    crit      [{id, name, source, type}]
     alts      [{id, name, income, loan, term, debt, values: {criterion id: number}}]
     judg      {(criterion id, criterion id): "1/3" ... "9"}
 Widgets are keyed by these ids (never by position or name), so adding, removing
@@ -21,7 +21,6 @@ MIN_CRITERIA, MAX_CRITERIA = 2, max(RI_TABLE)  # AHP's Random Index table ends h
 SCALE = [f"1/{k}" for k in range(9, 1, -1)] + [str(k) for k in range(1, 10)]
 RESERVED = {"applicant"}  # column name used by ahp.py / topsis.py
 NEW_APPLICATION = dict(income=20000, loan=100000, term=60, debt=0)
-DEFAULT_LIMITS = [20.0, 40.0, 60.0, 80.0]
 
 # Criteria the app can calculate from the loan application itself.
 # key: (default name, type, application column, description)
@@ -60,7 +59,7 @@ def load_sample():
 
 def reset():
     """Starts a new analysis: default criteria, default judgments, sample applications."""
-    st.session_state.crit = [dict(id=_new_id(), name=v[0], source=k, type=v[1], limits=None)
+    st.session_state.crit = [dict(id=_new_id(), name=v[0], source=k, type=v[1])
                              for k, v in BUILT_IN.items()]
     ids = [c["id"] for c in st.session_state.crit]
     st.session_state.judg = {(ids[i], ids[j]): str(v) for (i, j), v in DEFAULT_JUDGMENTS.items()}
@@ -98,9 +97,6 @@ def custom_errors():
             continue
         if any(a["values"].get(c["id"]) is None for a in st.session_state.alts):
             errors.append(f"Enter a value for '{c['name']}' for every applicant (Loan Applications tab).")
-        limits = c["limits"]
-        if any(x is None for x in limits) or any(x >= y for x, y in zip(limits, limits[1:])):
-            errors.append(f"The score limits of '{c['name']}' must be filled and increasing (Criteria Weights tab).")
     return errors
 
 
@@ -189,12 +185,11 @@ def _add_criterion():
         return
     cid = _new_id()
     s.crit.append(dict(id=cid, name=name, source=source,
-                       type=BUILT_IN[source][1] if source != "custom" else s.new_crit_type,
-                       limits=None if source != "custom" else list(DEFAULT_LIMITS)))
+                       type=BUILT_IN[source][1] if source != "custom" else s.new_crit_type))
     if source == "custom":
         for a in s.alts:
             a["values"][cid] = None
-        _flash(f"'{name}' added. Now enter its values, score limits and comparisons.")
+        _flash(f"'{name}' added. Now enter its values and comparisons.")
     else:
         _flash(f"'{name}' added. Now set its comparisons.")
 
@@ -219,14 +214,6 @@ def criteria_manager():
                             disabled=len(s.crit) <= MIN_CRITERIA):
                 _confirm(f"Remove **{c['name']}** with its comparisons and entered values?",
                          lambda cid=cid: _delete_criterion(cid))
-            if c["source"] == "custom":
-                st.caption("Score limits: they turn this value into the 1-5 score that AHP uses. "
-                           + ("Reaching each higher limit adds a point." if c["type"] == "Benefit"
-                              else "Exceeding each higher limit removes a point."))
-                for k, col in enumerate(st.columns(4)):
-                    with col:
-                        _field(st.number_input, f"Limit {k + 1}", f"lim_{cid}_{k}", c["limits"][k],
-                               lambda v, c=c, k=k: c["limits"].__setitem__(k, v), min_value=0.0, step=1.0)
 
     used = {c["source"] for c in s.crit}
     sources = ["custom"] + [k for k in BUILT_IN if k not in used]
@@ -274,9 +261,7 @@ def alternatives_manager():
     st.caption("Edit any field. Amounts are in EGP.")
     custom = [c for c in s.crit if c["source"] == "custom"]
     fields = [("income", "Monthly income", 1, None, 1000), ("loan", "Loan amount", 1, None, 5000),
-              ("term", "Term (months)", 1, 120, 1)]
-    if any(c["source"] == "debt" for c in s.crit):  # only that criterion uses the debt
-        fields.append(("debt", "Existing monthly debt", 0, None, 500))
+              ("term", "Term (months)", 1, 120, 1), ("debt", "Existing monthly debt", 0, None, 500)]
     for alt in s.alts:
         aid = alt["id"]
         with st.container(border=True, key=f"alt_{aid}"):
@@ -286,7 +271,7 @@ def alternatives_manager():
             if right.button("🗑️", key=f"adel_{aid}", help="Remove this applicant"):
                 _confirm(f"Remove **{alt['name']}** and all of its data?",
                          lambda aid=aid: _delete_alternative(aid))
-            for col, (f, label, low, high, step) in zip(st.columns(len(fields)), fields):
+            for col, (f, label, low, high, step) in zip(st.columns(4), fields):
                 with col:
                     _field(st.number_input, label, f"a{aid}_{f}", alt[f],
                            lambda v, alt=alt, f=f: alt.update({f: v}),

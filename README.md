@@ -3,7 +3,7 @@
     pip install -r requirements.txt
     streamlit run app.py
 
-## Interface layer (added on top of the unchanged AHP / TOPSIS logic)
+## Interface layer (AHP gives the criteria weights, TOPSIS ranks the applicants)
 
 | File | What it does |
 |---|---|
@@ -16,6 +16,6 @@
 `manage.py` holds the dynamic criteria / alternatives state and editing controls (2 to 10 criteria).
 Results appear after pressing **Calculate** and are cleared when inputs change.
 
-`ahp.py` and `topsis.py` are unchanged. The Battle reads the same `table`, `details` and
-`scores` that the Results and Final tabs use, so rankings and winners always match them.
+`ahp.py` and `topsis.py` are unchanged. The Battle reads the same `table` and `details`
+that the Results and Final tabs use, so rankings and winners always match them.
 Animations respect the operating system's "reduce motion" setting.

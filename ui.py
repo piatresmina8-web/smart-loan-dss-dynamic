@@ -141,8 +141,8 @@ def home_cards(criteria):
             for src, name, ty, desc in criteria]
     steps = [
         ("edit", "1", "Add or edit applicants."),
-        ("tune", "2", "Manage criteria and compare them."),
-        ("trophy", "3", "Press Calculate, then read the results and recommendation."),
+        ("tune", "2", "Manage criteria and compare them. AHP turns the comparisons into weights."),
+        ("trophy", "3", "Press Calculate. TOPSIS ranks the applicants and recommends the best one."),
     ]
     c = "".join(
         f'<div class="dss-card" tabindex="0"><div class="dss-ico">{_svg(i)}</div><h4>{t.replace("_", " ")}</h4><p>{d}</p>'
@@ -161,25 +161,20 @@ def _num(x):
     return float(x)
 
 
-def battle(table, details, scores, weights, criteria, consistent, max_ratio, basis, a, t, raw, directions):
-    """Renders the Battle of Alternatives from the app's own, already-computed results."""
+def battle(table, details, criteria, consistent, max_ratio, raw, directions):
+    """Renders the Battle of Alternatives from the app's own, already-computed TOPSIS results."""
     det = details.set_index("Applicant")
-    sc = scores.set_index("Applicant")
     values = raw.set_index("Applicant")
     apps = []
     for _, r in table.iterrows():
         n = r.Applicant
         apps.append(dict(
-            name=str(n), ahp=_num(r.AHP_Score), ahpRank=int(r.AHP_Rank), topsis=_num(r.Closeness),
-            topsisRank=int(r.TOPSIS_Rank), eligible=bool(r.Eligible),
-            income=_num(det.loc[n, "Income"]), loan=_num(det.loc[n, "Loan_Amount"]),
-            ratio=_num(det.loc[n, "Repayment_Ratio"]), debtRatio=_num(det.loc[n, "Existing_Debt_Ratio"]),
-            parts={c: _num(sc.loc[n, c] * weights[c]) for c in criteria},
+            name=str(n), topsis=_num(r.Closeness), topsisRank=int(r.TOPSIS_Rank), eligible=bool(r.Eligible),
+            ratio=_num(det.loc[n, "Repayment_Ratio"]),
             values={c: _num(values.loc[n, c]) for c in criteria}))
-    first = lambda df: str(df[df.Eligible].Applicant.iloc[0]) if df.Eligible.any() else None
     data = dict(
-        applicants=apps, criteria=list(criteria), directions=directions, basis=basis, maxRatio=float(max_ratio), consistent=bool(consistent),
-        order={m: [str(x) for x in table.sort_values(f"{m}_Rank").Applicant] for m in ("AHP", "TOPSIS")},
-        tops=dict(AHP=first(a), TOPSIS=first(t)))
+        applicants=apps, criteria=list(criteria), directions=directions, maxRatio=float(max_ratio),
+        consistent=bool(consistent),
+        order=[str(x) for x in table.sort_values("TOPSIS_Rank").Applicant])
     html = _read("battle.html").replace("__DATA__", _js_str(data))
     _embed(html, "content")

@@ -105,8 +105,8 @@ button{font:inherit;color:inherit}
 <body>
 <div class="head">
   <div><h2>&#127942; Battle of Alternatives</h2>
-  <p>Every applicant competes with the real scores from the AHP and TOPSIS calculations. Nothing here is random: the ranking, scores and winner come straight from the model.</p></div>
-  <div class="ctrl"><div class="seg" role="group" aria-label="Rank competitors by"><button data-m="TOPSIS" aria-pressed="false">TOPSIS</button><button data-m="AHP" aria-pressed="false">AHP</button></div>
+  <p>Every applicant competes with the real TOPSIS results, which use the criteria weights from AHP. Nothing here is random: the ranking, scores and winner come straight from the model.</p></div>
+  <div class="ctrl">
   <button class="btn" id="replay">&#9654; Replay battle</button></div>
 </div>
 <div id="announce" class="announce"></div>
@@ -120,19 +120,19 @@ var D = __DATA__;
 var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 var P = window.parent, FB = null;
 try { FB = P && P.__finbot ? P.__finbot : null; } catch (e) { FB = null; }
-var method = D.basis, selected = [], runId = 0, started = false;
+var method = "TOPSIS", selected = [], runId = 0, started = false;
 var byName = {}; D.applicants.forEach(function (a) { byName[a.name] = a; });
 var $ = function (id) { return document.getElementById(id); };
 function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 function fmt(n, d) { return Number(n).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }); }
-function score(a, m) { return m === "AHP" ? a.ahp : a.topsis; }
-function sFmt(a, m) { return m === "AHP" ? fmt(a.ahp, 2) : fmt(a.topsis, 3); }
-function pct(a, m) { return Math.max(0, Math.min(100, m === "AHP" ? a.ahp / 5 * 100 : a.topsis * 100)); }
+function score(a) { return a.topsis; }
+function sFmt(a) { return fmt(a.topsis, 3); }
+function pct(a) { return Math.max(0, Math.min(100, a.topsis * 100)); }
 var CROWN = '<svg class="crown" viewBox="0 0 36 28" aria-hidden="true"><defs><linearGradient id="gc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7D985"/><stop offset="1" stop-color="#E0A93F"/></linearGradient></defs><path d="M3 24 1 7l9 8 8-12 8 12 9-8-2 17z" fill="url(#gc)" stroke="#B9801F" stroke-width="1.4" stroke-linejoin="round"/><circle cx="1.5" cy="6.5" r="2" fill="#F7D985"/><circle cx="18" cy="3" r="2.2" fill="#F7D985"/><circle cx="34.5" cy="6.5" r="2" fill="#F7D985"/></svg>';
 var TROPHY = '<svg class="tro" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="gt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBE29A"/><stop offset="1" stop-color="#E0A93F"/></linearGradient></defs><path d="M18 8h28v14a14 14 0 0 1-28 0z" fill="url(#gt)" stroke="#B9801F" stroke-width="2"/><path d="M18 12H8c0 9 4 14 11 15M46 12h10c0 9-4 14-11 15" fill="none" stroke="#E0A93F" stroke-width="3.5" stroke-linecap="round"/><path d="M28 36h8v8h-8z" fill="#E0A93F"/><rect x="20" y="46" width="24" height="8" rx="3" fill="url(#gt)" stroke="#B9801F" stroke-width="2"/><path d="M27 15l2 5 5 .6-3.8 3.4 1 5-4.2-2.6-4.2 2.6 1-5-3.8-3.4 5-.6z" fill="#fff" opacity=".7" transform="translate(2 -1) scale(.9)"/></svg>';
 
 function ranking(m) {
-  var order = D.order[m].map(function (n) { return byName[n]; });
+  var order = D.order.map(function (n) { return byName[n]; });
   var ok = order.filter(function (a) { return a.eligible; });
   return { order: order, ok: ok, winner: D.consistent && ok.length ? ok[0] : null };
 }
@@ -146,8 +146,7 @@ function countUp(el, to, d, delay, ms, id) {
 }
 
 function render(play) {
-  var id = ++runId, R = ranking(method), alt = method === "AHP" ? "TOPSIS" : "AHP";
-  [].forEach.call(document.querySelectorAll(".seg button"), function (b) { b.setAttribute("aria-pressed", b.dataset.m === method ? "true" : "false"); });
+  var id = ++runId, R = ranking(method);
   $("legend").textContent = "Ranked by " + method + " \u00B7 max installment/income " + D.maxRatio + "%";
 
   /* podium (eligible applicants only) */
@@ -165,13 +164,12 @@ function render(play) {
   var place = {}; R.ok.forEach(function (a, i) { place[a.name] = i + 1; });
   $("grid").innerHTML = R.order.map(function (a, i) {
     var isW = R.winner && R.winner.name === a.name, out = !a.eligible;
-    var tags = '<span class="tag ' + (out ? "bad" : "ok") + '">' + (out ? "Fails " + D.maxRatio + "% rule" : "Eligible") + '</span><span class="tag">Installment ' + fmt(a.ratio, 1) + '%</span><span class="tag">' + alt + ' rank #' + (alt === "AHP" ? a.ahpRank : a.topsisRank) + '</span>';
+    var tags = '<span class="tag ' + (out ? "bad" : "ok") + '">' + (out ? "Fails " + D.maxRatio + "% rule" : "Eligible") + '</span><span class="tag">Installment ' + fmt(a.ratio, 1) + '%</span>';
     return '<button type="button" class="card' + (isW ? " win" : "") + (out ? " out" : "") + (selected.indexOf(a.name) > -1 ? " sel" : "") + '" data-n="' + esc(a.name) + '" aria-pressed="' + (selected.indexOf(a.name) > -1) + '" aria-label="Applicant ' + esc(a.name) + ', ' + method + ' score ' + sFmt(a, method) + '">' +
       (isW ? '<span class="badge-win">' + CROWN.replace('class="crown"', "").replace(/id="gc"/g, 'id="gc2"').replace("url(#gc)", "url(#gc2)") + ' Winner</span>' : "") +
-      '<div class="ctop"><div class="avatar">' + esc(a.name.charAt(0).toUpperCase()) + '</div><div class="t"><b>Applicant ' + esc(a.name) + '</b><i>' + method + ' #' + (method === "AHP" ? a.ahpRank : a.topsisRank) + '</i></div><span class="place">' + (out ? "Out" : "Place " + place[a.name]) + '</span></div>' +
-      '<div class="score"><span class="num" data-to="' + score(a, method) + '" data-d="' + (method === "AHP" ? 2 : 3) + '">' + sFmt(a, method) + '</span><span class="of">' + (method === "AHP" ? "/ 5 AHP score" : "TOPSIS closeness") + '</span></div>' +
+      '<div class="ctop"><div class="avatar">' + esc(a.name.charAt(0).toUpperCase()) + '</div><div class="t"><b>Applicant ' + esc(a.name) + '</b><i>TOPSIS #' + a.topsisRank + '</i></div><span class="place">' + (out ? "Out" : "Place " + place[a.name]) + '</span></div>' +
+      '<div class="score"><span class="num" data-to="' + score(a, method) + '" data-d="3">' + sFmt(a, method) + '</span><span class="of">TOPSIS closeness</span></div>' +
       '<div class="bar main"><div class="lb"><span>' + method + '</span><b>' + sFmt(a, method) + '</b></div><div class="trk"><div class="fill" data-w="' + pct(a, method) + '"></div></div></div>' +
-      '<div class="bar alt"><div class="lb"><span>' + alt + '</span><b>' + sFmt(a, alt) + '</b></div><div class="trk"><div class="fill" data-w="' + pct(a, alt) + '"></div></div></div>' +
       '<div class="tags">' + tags + '</div></button>';
   }).join("");
 
@@ -180,8 +178,7 @@ function render(play) {
   A.className = "announce"; A.style.display = "";
   if (R.winner) {
     var w = R.winner;
-    msg = TROPHY + '<div><h3>Winner: Applicant ' + esc(w.name) + '</h3><p>Highest ' + method + '-ranked applicant who passes the ' + D.maxRatio + '% repayment rule. ' + method + ' ' + sFmt(w, method) + ' \u00B7 ' + alt + ' ' + sFmt(w, alt) + '</p>' +
-      (D.tops.AHP && D.tops.TOPSIS && D.tops.AHP !== D.tops.TOPSIS ? '<span class="note">The methods disagree: AHP picks ' + esc(D.tops.AHP) + ', TOPSIS picks ' + esc(D.tops.TOPSIS) + '</span>' : '<span class="note">AHP and TOPSIS agree on the winner</span>') + '</div>';
+    msg = TROPHY + '<div><h3>Winner: Applicant ' + esc(w.name) + '</h3><p>Best TOPSIS rank among the applicants who pass the ' + D.maxRatio + '% repayment rule. Closeness ' + sFmt(w, method) + '</p><span class="note">Weights from AHP \u00B7 ranking by TOPSIS</span></div>';
   } else {
     A.className = "announce neutral";
     msg = D.consistent ? '<div><h3>No winner</h3><p>No applicant passes the ' + D.maxRatio + '% repayment rule.</p></div>' : '<div><h3>No winner yet</h3><p>Fix the inconsistent AHP judgments (CR \u2265 0.10) first.</p></div>';
@@ -224,9 +221,7 @@ function renderCompare() {
 function rows(list, cr) {
   var one = list.length === 1, A = list[0], B = list[1];
   var defs = [
-    ["AHP score (out of 5)", function (x) { return x.ahp; }, function (v) { return fmt(v, 2); }, 1],
     ["TOPSIS closeness", function (x) { return x.topsis; }, function (v) { return fmt(v, 3); }, 1],
-    ["AHP rank", function (x) { return x.ahpRank; }, function (v) { return "#" + v; }, -1],
     ["TOPSIS rank", function (x) { return x.topsisRank; }, function (v) { return "#" + v; }, -1],
     ["Installment / income", function (x) { return x.ratio; }, function (v) { return fmt(v, 1) + "%"; }, -1]
   ];
@@ -241,8 +236,6 @@ function rows(list, cr) {
       : '<tr><td class="' + (la ? "lead" : "") + '">' + f(va) + (la ? " \u25B2" : "") + '</td><td class="k">' + label + '</td><td class="' + (lb ? "lead" : "") + '">' + f(vb) + (lb ? " \u25B2" : "") + '</td></tr>';
   }
   defs.forEach(function (d) { row(d[0], d[1], d[2], d[3]); });
-  out += one ? '<tr class="grp"><td class="k" colspan="2" style="text-align:left">What makes up the AHP score (weight \u00D7 band)</td></tr>' : '<tr class="grp"><td></td><td class="k">AHP score parts (weight \u00D7 band)</td><td></td></tr>';
-  cr.forEach(function (c) { row(esc(c.replace(/_/g, " ")), function (x) { return x.parts[c]; }, function (v) { return fmt(v, 3); }, 1); });
   return out;
 }
 
@@ -254,8 +247,6 @@ document.addEventListener("click", function (e) {
     [].forEach.call(document.querySelectorAll(".card"), function (x) { var s = selected.indexOf(x.dataset.n) > -1; x.classList.toggle("sel", s); x.setAttribute("aria-pressed", s); });
     renderCompare(); return;
   }
-  var b = e.target.closest ? e.target.closest(".seg button") : null;
-  if (b && b.dataset.m !== method) { method = b.dataset.m; render(true); return; }
   if (e.target.closest && e.target.closest("#replay")) render(true);
 });
 

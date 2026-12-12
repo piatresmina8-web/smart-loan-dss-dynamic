@@ -126,8 +126,8 @@
     home: ["Start with the Loan Applications tab to enter or edit applicants.", "Everything recalculates automatically as you change things."],
     inputs: ["Click any cell to edit it, or select a row to delete it.", "Use the form to add a new applicant. Amounts are in EGP."],
     weights: ["A value above 1 favours the first criterion; a fraction favours the second.", "Keep the consistency ratio (CR) below 0.10."],
-    results: ["AHP scores applicants on 1-5 bands; TOPSIS uses the real values.", "Open the expanders below to see the maths step by step."],
-    battle: ["Click a competitor to inspect it, then another to compare head to head.", "Switch between TOPSIS and AHP to see how the ranking changes."],
+    results: ["AHP only gives the criteria weights. TOPSIS ranks the applicants on their real values.", "Open the expanders below to see the maths step by step."],
+    battle: ["Click a competitor to inspect it, then another to compare head to head.", "The winner is the best TOPSIS rank among applicants who pass the repayment rule."],
     final: ["The recommendation is the best-ranked applicant who passes the repayment rule.", "It supports your decision, it does not replace it."]
   };
   var state = { tab: "home", ctx: {}, chatty: true, sliders: 0, thinkT: null, hideT: null, wasThinking: false, lastText: "", booted: false };
