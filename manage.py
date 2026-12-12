@@ -258,10 +258,16 @@ def _add_alternative():
 def alternatives_manager():
     s = st.session_state
     st.subheader("Alternatives (applicants)")
-    st.caption("Edit any field. Amounts are in EGP.")
+    st.caption("Edit any field. Amounts are in EGP. Income, loan amount and term are always needed: they give "
+               "the monthly installment used by the bank's installment / income rule. "
+               "Existing monthly debt appears only while the Existing Debt criterion is in use.")
     custom = [c for c in s.crit if c["source"] == "custom"]
-    fields = [("income", "Monthly income", 1, None, 1000), ("loan", "Loan amount", 1, None, 5000),
-              ("term", "Term (months)", 1, 120, 1), ("debt", "Existing monthly debt", 0, None, 500)]
+    fields = [("income", "Monthly income", 1, None, 1000, "Used for the installment / income rule."),
+              ("loan", "Loan amount", 1, None, 5000, "Used to calculate the monthly installment."),
+              ("term", "Term (months)", 1, 120, 1, "Used to calculate the monthly installment. It is not a criterion."),
+              ("debt", "Existing monthly debt", 0, None, 500, "Used by the Existing Debt criterion.")]
+    if not any(c["source"] == "debt" for c in s.crit):
+        fields = [f for f in fields if f[0] != "debt"]
     for alt in s.alts:
         aid = alt["id"]
         with st.container(border=True, key=f"alt_{aid}"):
@@ -271,11 +277,11 @@ def alternatives_manager():
             if right.button("🗑️", key=f"adel_{aid}", help="Remove this applicant"):
                 _confirm(f"Remove **{alt['name']}** and all of its data?",
                          lambda aid=aid: _delete_alternative(aid))
-            for col, (f, label, low, high, step) in zip(st.columns(4), fields):
+            for col, (f, label, low, high, step, hint) in zip(st.columns(4), fields):
                 with col:
                     _field(st.number_input, label, f"a{aid}_{f}", alt[f],
                            lambda v, alt=alt, f=f: alt.update({f: v}),
-                           min_value=low, max_value=high, step=step)
+                           min_value=low, max_value=high, step=step, help=hint)
             if custom:
                 cols = st.columns(4)
                 for k, c in enumerate(custom):
