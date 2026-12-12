@@ -1,0 +1,6 @@
+Applicant,Income,Loan_Amount,Term_Months,New_Installment,Existing_Debt_Pay,Repayment_Ratio_%,Existing_Debt_Ratio_%
+A,45000,300000,60,9160,15750,20.4,35.0
+B,30000,80000,60,2440,4500,8.1,15.0
+C,24000,150000,60,4580,1200,19.1,5.0
+D,10000,40000,12,3840,2500,38.4,25.0
+E,60000,250000,60,7630,9000,12.7,15.0

@@ -1,0 +1,132 @@
+/* ============================================================
+   Smart Loan DSS - design system (one palette, used everywhere)
+   navy  = important text only      primary/periwinkle/lavender = UI
+   green / red = positive / negative financial status only
+   ============================================================ */
+:root{
+  --navy:#241E5A; --ink:#2F2970; --muted:#6B6694;
+  --primary:#6657D9; --primary-2:#7C6FE8; --blue:#6F8DE8; --periwinkle:#8FA2F2; --lav:#B9ACF5;
+  --lav-50:#F8F7FF; --lav-100:#F1EEFF; --lav-200:#E6E1FF; --lav-300:#D3CBFA; --border:#DCD6F6;
+  --surface:rgba(255,255,255,.9);
+  --success:#25825E; --success-bg:#E5F5EE; --danger:#C94763; --danger-bg:#FCE8ED; --warn:#9A6A12; --warn-bg:#FFF3DC;
+  --grad:linear-gradient(135deg,#6657D9 0%,#6F8DE8 100%);
+  --grad-soft:linear-gradient(135deg,#EFEBFF 0%,#E2EAFF 100%);
+  --shadow-sm:0 2px 10px rgba(102,87,217,.08);
+  --shadow-md:0 14px 32px rgba(102,87,217,.18);
+  --glow:0 0 0 3px rgba(111,141,232,.28),0 14px 34px rgba(102,87,217,.22);
+  --radius:16px;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+
+/* ---------- page ---------- */
+.stApp{
+  background:
+    radial-gradient(1000px 560px at 6% -8%,#E8E2FF 0%,rgba(232,226,255,0) 62%),
+    radial-gradient(900px 560px at 100% 0%,#DCE7FF 0%,rgba(220,231,255,0) 58%),
+    linear-gradient(180deg,#F8F7FF 0%,#F1F0FF 60%,#EDF1FF 100%);
+  background-attachment:fixed;
+  color:var(--navy);
+  font-family:"Segoe UI",Inter,system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+[data-testid="stHeader"]{background:transparent}
+[data-testid="stMainBlockContainer"]{position:relative;z-index:1}
+h1,h2,h3,h4{color:var(--navy)!important;letter-spacing:-.01em}
+h1{background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-weight:800!important}
+[data-testid="stCaptionContainer"],.stCaption{color:var(--muted)!important;opacity:1!important}
+a{color:var(--primary)}
+
+/* hide the zero-height helper iframes (robot / fx) */
+.st-key-fb_helper{position:absolute!important;height:0!important;width:0!important;overflow:hidden!important;margin:0!important;padding:0!important;opacity:0;pointer-events:none}
+[data-testid="stElementContainer"]:has(.fx-layer){height:0!important;min-height:0!important;margin:0!important;padding:0!important;position:absolute}
+
+/* ---------- sidebar ---------- */
+[data-testid="stSidebar"]{background:linear-gradient(180deg,#F1EEFF 0%,#E7ECFF 100%);border-right:1px solid var(--border)}
+[data-testid="stSidebar"] h2{font-size:1.25rem}
+
+/* ---------- tabs ---------- */
+[data-testid="stTabs"] [role="tablist"]{gap:6px;background:rgba(255,255,255,.72);padding:6px;border-radius:14px;border:1px solid var(--border);box-shadow:var(--shadow-sm);flex-wrap:wrap;margin-bottom:10px}
+[data-testid="stTabs"] [role="tablist"]::after,[data-testid="stTabs"] [role="tablist"]::before{display:none!important}
+.react-aria-SelectionIndicator{display:none!important}
+[data-testid="stTab"]{border-radius:10px!important;padding:.5rem 1rem!important;color:var(--muted);background:transparent;cursor:pointer;transition:transform .25s var(--ease),background .25s,color .25s,box-shadow .25s;border:0!important}
+[data-testid="stTab"] p{color:inherit!important;font-weight:600}
+[data-testid="stTab"]:hover{background:var(--lav-100);color:var(--primary);transform:translateY(-2px)}
+[data-testid="stTab"][aria-selected="true"]{background:var(--grad);color:#fff!important;box-shadow:0 8px 18px rgba(102,87,217,.28)}
+[data-testid="stTab"][aria-selected="true"] p{color:#fff!important}
+
+/* ---------- buttons ---------- */
+[data-testid^="stBaseButton-secondary"],[data-testid^="stBaseButton-primary"]{
+  background:var(--grad)!important;color:#fff!important;border:0!important;border-radius:12px!important;
+  box-shadow:0 6px 16px rgba(102,87,217,.25);transition:transform .22s var(--ease),box-shadow .22s,filter .22s}
+[data-testid^="stBaseButton-secondary"] *,[data-testid^="stBaseButton-primary"] *{color:#fff!important}
+[data-testid^="stBaseButton-secondary"]:hover,[data-testid^="stBaseButton-primary"]:hover{transform:translateY(-2px);box-shadow:var(--glow);filter:saturate(1.08)}
+[data-testid^="stBaseButton-secondary"]:active,[data-testid^="stBaseButton-primary"]:active{transform:translateY(0) scale(.98)}
+
+/* ---------- metrics, alerts, expanders, tables ---------- */
+[data-testid="stMetric"]{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 18px;box-shadow:var(--shadow-sm);transition:transform .25s var(--ease),box-shadow .25s,border-color .25s}
+[data-testid="stMetric"]:hover{transform:translateY(-4px);box-shadow:var(--glow);border-color:var(--periwinkle)}
+[data-testid="stMetricValue"]{color:var(--navy)}
+[data-testid="stAlert"]{border-radius:14px;border:1px solid var(--border);box-shadow:var(--shadow-sm)}
+[data-testid="stExpander"]{background:var(--surface);border:1px solid var(--border)!important;border-radius:var(--radius)!important;transition:box-shadow .25s,transform .25s var(--ease),border-color .25s}
+[data-testid="stExpander"]:hover{box-shadow:var(--shadow-md);border-color:var(--periwinkle)!important;transform:translateY(-2px)}
+[data-testid="stDataFrame"],[data-testid="stTable"],[data-testid="stPlotlyChart"]{border-radius:var(--radius);overflow:hidden}
+[data-testid="stPlotlyChart"]{background:var(--surface);border:1px solid var(--border);padding:6px;box-shadow:var(--shadow-sm);transition:box-shadow .25s,transform .25s var(--ease)}
+[data-testid="stPlotlyChart"]:hover{box-shadow:var(--shadow-md);transform:translateY(-2px)}
+[data-testid="stForm"]{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+
+/* ---------- selection cards: sidebar radio (TOPSIS / AHP) ---------- */
+[data-testid="stSidebar"] [data-testid="stRadioGroup"]{gap:.6rem;width:100%}
+[data-testid="stSidebar"] [data-testid="stRadioGroup"]>div{width:100%}
+[data-testid="stSidebar"] [data-testid="stRadioOption"]{background:#fff;border:1.5px solid var(--border);border-radius:14px;padding:.65rem .9rem;width:100%;cursor:pointer;
+  transition:transform .25s var(--ease),box-shadow .25s,border-color .25s,background .25s}
+[data-testid="stSidebar"] [data-testid="stRadioOption"]:hover{transform:translateY(-3px);border-color:var(--periwinkle);box-shadow:var(--shadow-md)}
+[data-testid="stSidebar"] [data-testid="stRadioOption"][data-selected="true"]{background:var(--grad-soft);border-color:var(--primary);box-shadow:var(--glow);transform:translateY(-1px)}
+[data-testid="stSidebar"] [data-testid="stRadioOption"][data-selected="true"] p{color:var(--primary)!important;font-weight:700}
+
+/* ---------- weight cards (bordered containers with key wcard_*) ---------- */
+[class*="st-key-wcard"]{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 18px;box-shadow:var(--shadow-sm);
+  transition:transform .28s var(--ease),box-shadow .28s,border-color .28s}
+[class*="st-key-wcard"]:hover,[class*="st-key-wcard"]:focus-within{transform:translateY(-4px);border-color:var(--periwinkle);box-shadow:var(--glow)}
+
+/* ---------- home cards ---------- */
+.dss-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:16px;margin:10px 0 22px}
+.dss-card{position:relative;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);padding:18px 18px 16px;box-shadow:var(--shadow-sm);overflow:hidden;
+  transition:transform .3s var(--ease),box-shadow .3s,border-color .3s,background .3s;animation:dss-rise .6s var(--ease) both}
+.dss-card::before{content:"";position:absolute;inset:0;background:var(--grad-soft);opacity:0;transition:opacity .3s}
+.dss-card>*{position:relative}
+.dss-card:hover,.dss-card:focus-within,.dss-card:active{transform:translateY(-6px);border-color:var(--periwinkle);box-shadow:var(--glow)}
+.dss-card:hover::before,.dss-card:active::before{opacity:1}
+.dss-ico{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--grad);color:#fff;margin-bottom:12px;box-shadow:0 8px 18px rgba(102,87,217,.28);transition:transform .4s var(--ease)}
+.dss-ico svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dss-card:hover .dss-ico,.dss-card:active .dss-ico{transform:rotate(-8deg) scale(1.12);animation:dss-wiggle .7s var(--ease)}
+.dss-card h4{margin:0 0 4px;font-size:1.02rem;color:var(--navy)}
+.dss-card p{margin:0;color:var(--muted);font-size:.9rem;line-height:1.45}
+.dss-chip{display:inline-block;margin-top:10px;padding:3px 11px;border-radius:999px;font-size:.74rem;font-weight:700;background:var(--lav-100);color:var(--primary);border:1px solid var(--lav-300)}
+.dss-chip.benefit{background:var(--success-bg);color:var(--success);border-color:#BFE6D3}
+.dss-chip.cost{background:var(--lav-100);color:var(--primary)}
+.dss-step-n{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--grad);color:#fff;font-weight:800;margin-bottom:10px;box-shadow:0 6px 14px rgba(102,87,217,.28)}
+.dss-card:nth-child(2){animation-delay:.07s}.dss-card:nth-child(3){animation-delay:.14s}.dss-card:nth-child(4){animation-delay:.21s}
+@keyframes dss-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes dss-wiggle{0%{transform:rotate(0)}30%{transform:rotate(-14deg) scale(1.14)}60%{transform:rotate(8deg) scale(1.1)}100%{transform:rotate(-8deg) scale(1.12)}}
+
+/* ---------- floating financial background ---------- */
+.fx-layer{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;contain:strict}
+.fx{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);color:var(--c);background:currentColor;opacity:var(--o);
+  -webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;
+  animation:fx-float var(--d) ease-in-out var(--dl) infinite alternate,fx-fade calc(var(--d)*.8) ease-in-out var(--dl) infinite alternate;will-change:transform,opacity}
+@keyframes fx-float{from{transform:translate3d(0,0,0) rotate(var(--r0))}to{transform:translate3d(var(--dx),var(--dy),0) rotate(var(--r1))}}
+@keyframes fx-fade{from{opacity:calc(var(--o)*.35)}to{opacity:var(--o)}}
+@media (max-width:700px){.fx:nth-child(n+11){display:none}}
+
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion:reduce){
+  .fx{animation:none;opacity:calc(var(--o)*.7)}
+  .dss-card,.dss-card:hover .dss-ico{animation:none!important}
+  .dss-card,[data-testid="stMetric"],[data-testid="stExpander"],[class*="st-key-wcard"],[data-testid="stTab"],[data-testid="stPlotlyChart"]{transition:none!important}
+  .dss-card:hover,[data-testid="stMetric"]:hover,[data-testid="stExpander"]:hover,[class*="st-key-wcard"]:hover,[data-testid="stPlotlyChart"]:hover,[data-testid="stTab"]:hover{transform:none!important}
+}
+
+/* ---------- criteria / alternative cards and add buttons ---------- */
+[class*="st-key-crit_"],[class*="st-key-alt_"]{background:var(--surface);border-radius:var(--radius)!important;transition:box-shadow .25s var(--ease),border-color .25s}
+[class*="st-key-crit_"]:hover,[class*="st-key-alt_"]:hover{border-color:var(--periwinkle)!important;box-shadow:var(--shadow-sm)}
+[class*="st-key-cdel_"] button,[class*="st-key-adel_"] button{background:#FCE8ED!important;border:1px solid #F4C3CF!important;box-shadow:none!important}
+@media (prefers-reduced-motion:reduce){[class*="st-key-crit_"],[class*="st-key-alt_"]{transition:none}}
